@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boda de Oro - Armando y Evangelina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8f5ef;
+      --card: #fffdf9;
+      --ink: #382f27;
+      --muted: #6f6256;
+      --accent: #b88a2e;
+      --accent-dark: #946c1f;
+      --border: #e6dac2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Pantalla de carga */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #loader.hide { opacity: 0; visibility: hidden; }
+    .loader-ring {
+      width: 54px;
+      height: 54px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Portada */
+    .hero {
+      position: relative;
+      min-height: 82vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      background:
+        linear-gradient(rgba(30, 22, 14, 0.55), rgba(30, 22, 14, 0.65)),
+        url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+      padding: 2rem;
+    }
+    .hero-content { max-width: 720px; animation: fadeUp 0.9s ease both; }
+    .eyebrow {
+      font-size: 0.82rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #f3dfb0;
+      margin-bottom: 0.4rem;
+    }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(2.8rem, 8vw, 5rem);
+      font-weight: 600;
+      line-height: 1.08;
+      margin: 0.4rem 0;
+    }
+    .date-badge {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.55rem 1.5rem;
+      border: 1px solid rgba(243, 223, 176, 0.75);
+      border-radius: 999px;
+      font-size: 0.88rem;
+      letter-spacing: 0.14em;
+    }
+
+    main { max-width: 960px; margin: 0 auto; padding: 3.5rem 1.25rem 4.5rem; }
+
+    /* Frase */
+    .quote-section {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 3.5rem;
+      padding: 2rem 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+    .quote-section p.intro {
+      font-weight: 500;
+      color: var(--accent-dark);
+      margin-bottom: 0.9rem;
+      font-size: 1rem;
+    }
+    .quote-section blockquote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.45rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* Carrusel */
+    .carousel {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #221c16;
+      margin-bottom: 3.5rem;
+      aspect-ratio: 4 / 3;
+    }
+    .carousel img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #221c16;
+      display: block;
+    }
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 253, 249, 0.9);
+      color: var(--ink);
+      border: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.4rem;
+      font-weight: bold;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .carousel-btn:hover {
+      background: #fff;
+      transform: translateY(-50%) scale(1.06);
+    }
+    .prev { left: 14px; }
+    .next { right: 14px; }
+    .carousel-counter {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      background: rgba(0, 0, 0, 0.68);
+      color: #fff;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    /* Cuenta regresiva */
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      text-align: center;
+      font-size: 2.4rem;
+      margin-bottom: 0.35rem;
+    }
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 2rem;
+    }
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 3.5rem;
+    }
+    .time-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 0.75rem;
+      text-align: center;
+    }
+    .time-box strong {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .time-box span {
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Tarjetas de detalles */
+    .details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 3.5rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      color: var(--accent-dark);
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      width: 100%;
+      align-items: center;
+    }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      padding: 0.72rem 1.4rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.83rem;
+      letter-spacing: 0.06em;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+      width: 100%;
+      max-width: 240px;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      background: var(--accent-dark);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--accent-dark);
+      border: 1px solid var(--accent);
+    }
+    .btn-outline:hover {
+      background: rgba(184, 138, 46, 0.12);
+      color: var(--ink);
+    }
+
+    /* RSVP */
+    .rsvp {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+    .rsvp p {
+      max-width: 560px;
+      margin: 0 auto 1.25rem;
+      color: var(--muted);
+    }
+    .rsvp .closing {
+      margin-top: 1.75rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.35rem;
+      color: var(--ink);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 560px) {
+      .countdown { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader-ring"></div>
+    <p style="letter-spacing:0.16em;font-size:0.8rem;text-transform:uppercase;">Preparando invitación...</p>
+  </div>
+
+  <header class="hero">
+    <div class="hero-content">
+      <p class="eyebrow">Boda de Oro • 50 Años Juntos</p>
+      <h1>Armando &amp; Evangelina</h1>
+      <div class="date-badge">Sábado 13 de febrero de 2027</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="quote-section">
+      <p class="intro">¡Nos llena de alegría invitarlos a celebrar la Boda de Oro de Armando y Evangelina!</p>
+      <blockquote>
+        "50 años juntos son la prueba de que el amor verdadero, la paciencia y la familia son el mayor tesoro de la vida. Hoy queremos dar gracias y festejar con ustedes medio siglo de historias compartidas."
+      </blockquote>
+    </section>
+
+    <section class="carousel" aria-label="Galería de fotos">
+      <img id="carouselImg" src="" alt="Galería de Armando y Evangelina" />
+      <button class="carousel-btn prev" id="prevBtn" aria-label="Foto anterior">‹</button>
+      <button class="carousel-btn next" id="nextBtn" aria-label="Siguiente foto">›</button>
+      <div class="carousel-counter" id="counter">1 / 31</div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Falta muy poco</h2>
+      <p class="section-sub">Cuenta regresiva para celebrar 50 años de amor</p>
+      <div class="countdown">
+        <div class="time-box"><strong id="days">00</strong><span>Días</span></div>
+        <div class="time-box"><strong id="hours">00</strong><span>Horas</span></div>
+        <div class="time-box"><strong id="minutes">00</strong><span>Minutos</span></div>
+        <div class="time-box"><strong id="seconds">00</strong><span>Segundos</span></div>
+      </div>
+    </section>
+
+    <section class="details">
+      <article class="card">
+        <div>
+          <h3>Misa</h3>
+          <p><strong>1:00 p. m.</strong><br>Parroquia Sagrado Corazón de Jesús<br>Oro 25, Arenales Tapatíos, 45066 Zapopan, Jal.</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn" href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x8428ab9351957627:0x3c3211709953d832" target="_blank" rel="noopener">Ver ubicación (Misa)</a>
+          <a class="btn btn-outline" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Misa+Boda+de+Oro+-+Armando+y+Evangelina&dates=20270213T190000Z/20270213T203000Z&details=Celebraci%C3%B3n+de+50+a%C3%B1os+de+matrimonio&location=Parroquia+Sagrado+Coraz%C3%B3n+de+Jes%C3%BAs,+Oro+25,+Arenales+Tapat%C3%ADos,+Zapopan,+Jal." target="_blank" rel="noopener">Agregar a Calendar</a>
+          <button type="button" class="btn btn-outline" data-copy="Parroquia Sagrado Corazón de Jesús, Oro 25, Arenales Tapatíos, 45066 Zapopan, Jal.">Copiar dirección</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <h3>Recepción</h3>
+          <p><strong>3:00 p. m.</strong><br>Terraza Alejandra<br>Brillante 18, El Fortín, 45066 Zapopan, Jal.</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn" href="https://www.google.com/maps/place//data=!4m2!3m1!1s0x8428ab0028ca7e37:0x4e2a0ff599d36950" target="_blank" rel="noopener">Ver ubicación (Recepción)</a>
+          <a class="btn btn-outline" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Recepci%C3%B3n+Boda+de+Oro+-+Armando+y+Evangelina&dates=20270213T210000Z/20270214T040000Z&details=Recepci%C3%B3n+por+la+Boda+de+Oro&location=Terraza+Alejandra,+Brillante+18,+El+Fort%C3%ADn,+Zapopan,+Jal." target="_blank" rel="noopener">Agregar a Calendar</a>
+          <button type="button" class="btn btn-outline" data-copy="Terraza Alejandra, Brillante 18, El Fortín, 45066 Zapopan, Jal.">Copiar dirección</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <h3>Código de vestimenta</h3>
+          <p><strong>Libre</strong><br>(Ven cómodo y listo para celebrar).</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="rsvp">
+      <h2 class="section-title">Confirmación de asistencia (RSVP)</h2>
+      <p>Por favor confirma tu asistencia <strong>antes del 1 de febrero de 2027</strong> en el siguiente enlace:</p>
+      <a class="btn" href="https://forms.gle/8nncyEJ2UGY3FQsU7" target="_blank" rel="noopener">
+        Confirmar asistencia
+      </a>
+      <p class="closing">¡Su presencia será el mejor regalo en este día tan especial!</p>
+    </section>
+  </main>
+
+  <script>
+    // Pantalla de carga con límite seguro
+    const loader = document.getElementById('loader');
+    const hideLoader = () => loader.classList.add('hide');
+    window.addEventListener('load', () => setTimeout(hideLoader, 1200));
+    setTimeout(hideLoader, 3500);
+
+    // Copiar dirección
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = btn.getAttribute('data-copy');
+        const original = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = '¡Dirección copiada!';
+        } catch {
+          btn.textContent = 'No se pudo copiar';
+        }
+        setTimeout(() => { btn.textContent = original; }, 2000);
+      });
+    });
+
+    // Carrusel
+    const photos = [
+      'https://i.postimg.cc/MfjZWGJD/20221218-144000.jpg',
+      'https://i.postimg.cc/TLsYMDFd/20230819-155638.jpg',
+      'https://i.postimg.cc/YGPqKWZM/IMG-20170829-144908.jpg',
+      'https://i.postimg.cc/k6HX3bzd/IMG-20170830-101901.jpg',
+      'https://i.postimg.cc/ftPTn9pQ/IMG-20200621-172018306.jpg',
+      'https://i.postimg.cc/dZTQq0c6/IMG-20200922-170916468-HDR.jpg',
+      'https://i.postimg.cc/tZcCQxwQ/IMG-20200922-171114714-HDR.jpg',
+      'https://i.postimg.cc/SYzQyKbG/IMG-20211126-WA0003.jpg',
+      'https://i.postimg.cc/vgTHNzqQ/IMG-20211126-WA0005.jpg',
+      'https://i.postimg.cc/K3gcZYhP/IMG-20220422-WA0006.jpg',
+      'https://i.postimg.cc/sGZfV2CK/IMG-20221031-WA0004.jpg',
+      'https://i.postimg.cc/ygxYbPQ8/IMG-20221031-WA0006.jpg',
+      'https://i.postimg.cc/hQ74SGRT/IMG-20261230-020550-976.jpg',
+      'https://i.postimg.cc/H87WpL1Q/IMG-20261230-020643-574.jpg',
+      'https://i.postimg.cc/q6CBk7H3/IMG-20261230-020724-618.jpg',
+      'https://i.postimg.cc/njWcbDgn/IMG-20261230-020806-505.jpg',
+      'https://i.postimg.cc/Pv8ftqn8/IMG-20261230-020920-125.jpg',
+      'https://i.postimg.cc/0KJ58N16/IMG-20261230-021018-685.jpg',
+      'https://i.postimg.cc/bS2YzvfD/IMG-20261230-021105-316.jpg',
+      'https://i.postimg.cc/9RkF57KF/IMG-20261230-021136-578.jpg',
+      'https://i.postimg.cc/470Nk9qb/IMG-20261230-021217-626.jpg',
+      'https://i.postimg.cc/YGPqKWZz/IMG-20261230-021255-269.jpg',
+      'https://i.postimg.cc/LYW6K1wt/IMG-20261230-021333-848.jpg',
+      'https://i.postimg.cc/dkftPypR/IMG-20261230-021416-561.jpg',
+      'https://i.postimg.cc/xJZTDzhd/IMG-20261230-021456-188.jpg',
+      'https://i.postimg.cc/ygGY4ZtJ/IMG-20261230-021527-867.jpg',
+      'https://i.postimg.cc/XGP7SCmw/IMG-20261230-021624-995.jpg',
+      'https://i.postimg.cc/G8fhwyVY/IMG-20261230-021723-157.jpg',
+      'https://i.postimg.cc/VrhLQCpb/IMG-20261230-021804-877.jpg',
+      'https://i.postimg.cc/Pp7rsw9p/IMG-20261230-021834-160.jpg',
+      'https://i.postimg.cc/JDF4VkvH/IMG-20261230-021906-634.jpg'
+    ];
+
+    let idx = 0;
+    const imgEl = document.getElementById('carouselImg');
+    const counterEl = document.getElementById('counter');
+
+    function preloadAdjacent(index) {
+      const nextIdx = (index + 1) % photos.length;
+      const prevIdx = (index - 1 + photos.length) % photos.length;
+      [nextIdx, prevIdx].forEach(i => {
+        const pre = new Image();
+        pre.src = photos[i];
+      });
+    }
+
+    function updateCarousel() {
+      imgEl.src = photos[idx];
+      counterEl.textContent = `${idx + 1} / ${photos.length}`;
+      preloadAdjacent(idx);
+    }
+
+    imgEl.addEventListener('error', () => {
+      counterEl.textContent = `${idx + 1} / ${photos.length} (reintentando...)`;
+    });
+
+    document.getElementById('prevBtn').onclick = () => {
+      idx = (idx - 1 + photos.length) % photos.length;
+      updateCarousel();
+    };
+    document.getElementById('nextBtn').onclick = () => {
+      idx = (idx + 1) % photos.length;
+      updateCarousel();
+    };
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') document.getElementById('prevBtn').click();
+      if (e.key === 'ArrowRight') document.getElementById('nextBtn').click();
+    });
+
+    updateCarousel();
+
+    // Cuenta regresiva: Sábado 13 de febrero de 2027 a la 1:00 p. m.
+    const target = new Date('2027-02-13T13:00:00').getTime();
+    const pad = n => String(Math.max(0, n)).padStart(2, '0');
+    function tick() {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        document.getElementById('days').textContent = '00';
+        document.getElementById('hours').textContent = '00';
+        document.getElementById('minutes').textContent = '00';
+        document.getElementById('seconds').textContent = '00';
+        return;
+      }
+      document.getElementById('days').textContent = pad(Math.floor(diff / 86400000));
+      document.getElementById('hours').textContent = pad(Math.floor((diff / 3600000) % 24));
+      document.getElementById('minutes').textContent = pad(Math.floor((diff / 60000) % 60));
+      document.getElementById('seconds').textContent = pad(Math.floor((diff / 1000) % 60));
+    }
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
