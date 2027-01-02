@@ -21,7 +21,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      ​<iframe src="https://www.youtube.com/embed/78aN3hQ6560" width="560" height="315" frameborder="0" allowfullscreen></iframe>
       font-family: 'Montserrat', sans-serif;
       background: var(--bg);
       color: var(--ink);
@@ -294,6 +293,28 @@
       color: var(--ink);
     }
 
+    /* Botón flotante de música */
+    #musicBtn {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: var(--accent-dark);
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    #musicBtn:hover {
+      transform: translateY(-2px);
+      background: var(--accent);
+    }
+
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(18px); }
       to { opacity: 1; transform: translateY(0); }
@@ -309,10 +330,13 @@
     <p style="letter-spacing:0.16em;font-size:0.8rem;text-transform:uppercase;">Preparando invitación...</p>
   </div>
 
+  <audio id="bg-audio" src="Luis%20Miguel%20-%20Sabes%20una%20cosa.mp3" loop preload="auto"></audio>
+  <button id="musicBtn" type="button" aria-label="Activar o pausar música">♪ Activar música</button>
+
   <header class="hero">
     <div class="hero-content">
       <p class="eyebrow">Boda de Oro • 50 Años Juntos</p>
-      <h1>Armando &amp; Evangelina</h1>
+      <h1>Armando & Evangelina</h1>
       <div class="date-badge">Sábado 13 de febrero de 2027</div>
     </div>
   </header>
@@ -387,13 +411,66 @@
   </main>
 
   <script>
-    // Pantalla de carga con límite seguro
+    const audio = document.getElementById('bg-audio');
+    const musicBtn = document.getElementById('musicBtn');
+    audio.volume = 0.65;
+
+    const audioSources = [
+      'Luis%20Miguel%20-%20Sabes%20una%20cosa.mp3',
+      'Luis%20Miguel%20-%20Sabes%20Una%20Cosa.mp3',
+      'Sabes%20una%20cosa.mp3',
+      'luis-miguel-sabes-una-cosa.mp3'
+    ];
+    let sourceIdx = 0;
+
+    function syncMusicBtn() {
+      musicBtn.textContent = audio.paused ? '♪ Activar música' : '❚❚ Pausar música';
+    }
+
+    function tryPlayAudio() {
+      return audio.play().then(syncMusicBtn).catch(() => {
+        syncMusicBtn();
+      });
+    }
+
+    audio.addEventListener('error', () => {
+      sourceIdx += 1;
+      if (sourceIdx < audioSources.length) {
+        audio.src = audioSources[sourceIdx];
+        audio.load();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', tryPlayAudio);
+
+    const unlockAudio = () => {
+      if (audio.paused) {
+        tryPlayAudio();
+      }
+      document.removeEventListener('pointerdown', unlockAudio);
+      document.removeEventListener('keydown', unlockAudio);
+    };
+    document.addEventListener('pointerdown', unlockAudio);
+    document.addEventListener('keydown', unlockAudio);
+
+    musicBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (audio.paused) {
+        tryPlayAudio();
+      } else {
+        audio.pause();
+        syncMusicBtn();
+      }
+    });
+
+    audio.addEventListener('play', syncMusicBtn);
+    audio.addEventListener('pause', syncMusicBtn);
+
     const loader = document.getElementById('loader');
     const hideLoader = () => loader.classList.add('hide');
     window.addEventListener('load', () => setTimeout(hideLoader, 1200));
     setTimeout(hideLoader, 3500);
 
-    // Copiar dirección
     document.querySelectorAll('[data-copy]').forEach(btn => {
       btn.addEventListener('click', async () => {
         const text = btn.getAttribute('data-copy');
@@ -408,7 +485,6 @@
       });
     });
 
-    // Carrusel
     const photos = [
       'https://i.postimg.cc/MfjZWGJD/20221218-144000.jpg',
       'https://i.postimg.cc/TLsYMDFd/20230819-155638.jpg',
@@ -481,7 +557,6 @@
 
     updateCarousel();
 
-    // Cuenta regresiva: Sábado 13 de febrero de 2027 a la 1:00 p. m.
     const target = new Date('2027-02-13T13:00:00').getTime();
     const pad = n => String(Math.max(0, n)).padStart(2, '0');
     function tick() {
